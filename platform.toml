@@ -1,0 +1,18 @@
+[project]
+name = "web-csharp-aspnet"
+type = "web"
+stack = "csharp"
+template = "aspnet"
+ci = "github"
+language = "csharp"
+
+[source_host]
+kind = "github"
+repo = "actionplatform-playground/web-csharp-aspnet"
+
+[release]
+strategy = "semver"
+changelog = "conventional"
+
+[gitflow.protection]
+enforce = true

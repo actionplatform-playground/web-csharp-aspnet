@@ -1,0 +1,62 @@
+# AGENTS.md
+
+Rules.
+
+## Commits
+
+[Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): `type(scope)!: description`, in English, imperative, lowercase, no period.
+
+| Type       | When                       | SemVer |
+| ---------- | -------------------------- | ------ |
+| `feat`     | new feature                | minor  |
+| `fix`      | bug fix                    | patch  |
+| `docs`     | documentation only         | —      |
+| `style`    | formatting, no code change | —      |
+| `refactor` | neither fix nor feature    | —      |
+| `perf`     | performance                | patch  |
+| `test`     | tests                      | —      |
+| `build`    | build system, dependencies | —      |
+| `ci`       | CI config and scripts      | —      |
+| `chore`    | maintenance, releases      | —      |
+| `revert`   | reverts a commit           | —      |
+
+`!` after the type/scope, or a `BREAKING CHANGE:` footer, marks a major bump. One commit per concern; stage files explicitly — never `git add .`. CI enforces the format on every pull request (`conventional-commit` workflow).
+
+## Branches
+
+Git-flow, enforced by git hooks locally (`action-platform install` once per clone) and by CI on pull requests:
+
+- Work on `<kind>/<code>[-slug]` — `action-platform branch feature 42 login`. Kinds: `feature bugfix hotfix release support chore docs refactor test ci perf`.
+- Never commit on `main`, `master` or `develop`; the release tool is the only thing that does.
+- `feature`/`bugfix`/… merge into `develop` (or the default branch when there is no `develop`); `release`/`hotfix` into `main` and `develop`.
+
+## Enforced on the code host
+
+With `[gitflow.protection] enforce = true` in `platform.toml`, the platform protects `main`, `master` and `develop` on GitHub, GitLab or Bitbucket: no direct push, no force push, no deletion. Changes merge only through a pull request whose `gitflow` and `conventional-commit` checks, and the project's CI, pass. Only the platform's own identity pushes `chore(release)` commits; nobody else bypasses this, owners included.
+
+## Layout
+
+```
+src/App/
+├── Program.cs       host setup: PORT, services, MapApi
+├── Endpoints.cs     every route and Version
+├── ItemService.cs   business rules and in-memory storage
+└── Models.cs        the records that cross the HTTP boundary
+tests/App.Tests/     the HTTP contract through WebApplicationFactory and unit tests
+```
+
+`Repositories/` is created on demand; the endpoint → service → repository chain is the rule. `.editorconfig` and `Directory.Build.props` stay at the root — `dotnet format` and the compiler read them there.
+
+## Checks before a PR
+
+```bash
+dotnet format --verify-no-changes
+dotnet build --no-restore
+dotnet test --no-build
+```
+
+## Do not
+
+- Add settings/config modules; read env vars where they are used.
+- Hardcode secrets, URLs of other environments, or account ids.
+- Edit `LAST_VERSION` by hand — the release workflow writes it from the tag.
