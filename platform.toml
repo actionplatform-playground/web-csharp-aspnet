@@ -16,3 +16,8 @@ changelog = "conventional"
 
 [gitflow.protection]
 enforce = true
+
+[services]
+
+[deploy]
+target = "aws/lambda"
