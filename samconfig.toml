@@ -1,0 +1,25 @@
+version = 0.1
+
+[default.build.parameters]
+cached = true
+parallel = true
+
+[default.deploy.parameters]
+stack_name = "web-csharp-aspnet-dev"
+region = "us-east-1"
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = false
+resolve_s3 = true
+s3_prefix = "web-csharp-aspnet-dev"
+parameter_overrides = "Stage=dev DomainName= DomainCertificateArn="
+tags = "Project=web-csharp-aspnet Environment=dev ManagedBy=sam"
+
+[prod.deploy.parameters]
+stack_name = "web-csharp-aspnet-prod"
+region = "us-east-1"
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true
+resolve_s3 = true
+s3_prefix = "web-csharp-aspnet-prod"
+parameter_overrides = "Stage=prod DomainName= DomainCertificateArn="
+tags = "Project=web-csharp-aspnet Environment=prod ManagedBy=sam"
